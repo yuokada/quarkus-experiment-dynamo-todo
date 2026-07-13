@@ -1,6 +1,5 @@
 package io.github.yuokada.practice.presentation.rest;
 
-import java.net.URISyntaxException;
 import java.util.concurrent.CompletionStage;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -30,7 +29,7 @@ public interface TodoAsyncResource {
     @POST
     @Path("/")
     @Consumes(MediaType.APPLICATION_JSON)
-    CompletionStage<Response> post(@RequestBody TodoTask task) throws URISyntaxException;
+    CompletionStage<Response> post(@RequestBody TodoTask task);
 
     @PUT
     @Path("/{id}")

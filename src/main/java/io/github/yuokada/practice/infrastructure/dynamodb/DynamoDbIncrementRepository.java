@@ -96,5 +96,4 @@ public class DynamoDbIncrementRepository implements IncrementRepository {
                                         .filter(k -> !INTERNAL_KEYS.contains(k))
                                         .collect(Collectors.toList()));
     }
-
 }

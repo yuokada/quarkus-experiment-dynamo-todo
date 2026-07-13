@@ -1,7 +1,6 @@
 package io.github.yuokada.practice.presentation.rest;
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.concurrent.CompletionStage;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -17,8 +16,9 @@ import io.github.yuokada.practice.domain.model.TodoTask;
 @Path("/api/async/todos")
 public class TodoAsyncResourceImpl implements TodoAsyncResource {
 
+    private static final Logger LOGGER = Logger.getLogger(TodoAsyncResourceImpl.class);
+
     private final TodoAsyncService service;
-    private final Logger logger = Logger.getLogger(TodoAsyncResourceImpl.class);
 
     @Inject
     public TodoAsyncResourceImpl(TodoAsyncService service) {
@@ -27,15 +27,15 @@ public class TodoAsyncResourceImpl implements TodoAsyncResource {
 
     @Override
     public CompletionStage<Response> keys() {
-        var result = service.tasks();
-        return result.onItem()
+        return service.tasks()
+                .onItem()
                 .transform(list -> Response.ok(list).build())
                 .subscribeAsCompletionStage();
     }
 
     @Override
     public CompletionStage<Response> detail(Integer id) {
-        return service.asyncTask(id.toString())
+        return service.task(id.toString())
                 .onItem()
                 .transform(
                         todoTask -> {
@@ -52,25 +52,21 @@ public class TodoAsyncResourceImpl implements TodoAsyncResource {
         return service.create(task)
                 .onItem()
                 .transform(
-                        todoTask -> {
-                            try {
-                                URI u = new URI("/api/async/todos/" + todoTask.id());
-                                return Response.created(u).entity(todoTask).build();
-                            } catch (URISyntaxException e) {
-                                return Response.status(201).entity(todoTask).build();
-                            }
-                        })
+                        todoTask ->
+                                Response.created(URI.create("/api/async/todos/" + todoTask.id()))
+                                        .entity(todoTask)
+                                        .build())
                 .subscribeAsCompletionStage();
     }
 
     @Override
     public CompletionStage<Response> put(Integer id, TodoTask task) {
-        return service.updateAsync(id, task)
+        return service.update(id, task)
                 .onItem()
                 .transform(
                         todoTask -> {
                             if (todoTask == null) {
-                                logger.infof("Task ID not found: %d", id);
+                                LOGGER.infof("Task ID not found: %d", id);
                                 return Response.status(Response.Status.NOT_FOUND).build();
                             }
                             return Response.ok(todoTask).build();

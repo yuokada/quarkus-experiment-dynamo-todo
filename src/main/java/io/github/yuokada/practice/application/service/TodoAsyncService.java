@@ -19,7 +19,7 @@ public class TodoAsyncService {
         this.repository = repository;
     }
 
-    public Uni<TodoTask> asyncTask(String id) {
+    public Uni<TodoTask> task(String id) {
         return repository.findById(id);
     }
 
@@ -31,7 +31,7 @@ public class TodoAsyncService {
         return repository.create(task);
     }
 
-    public Uni<TodoTask> updateAsync(Integer id, TodoTask task) {
+    public Uni<TodoTask> update(Integer id, TodoTask task) {
         return repository.update(id, task);
     }
 

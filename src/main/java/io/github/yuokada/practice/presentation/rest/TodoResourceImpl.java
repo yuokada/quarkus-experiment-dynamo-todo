@@ -1,7 +1,6 @@
 package io.github.yuokada.practice.presentation.rest;
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Path;
@@ -27,8 +26,7 @@ public class TodoResourceImpl implements TodoResource {
 
     @Override
     public Response keys() {
-        var tasks = service.tasks();
-        return Response.ok(tasks).build();
+        return Response.ok(service.tasks()).build();
     }
 
     @Override
@@ -41,9 +39,9 @@ public class TodoResourceImpl implements TodoResource {
     }
 
     @Override
-    public Response post(@RequestBody TodoTask task) throws URISyntaxException {
+    public Response post(@RequestBody TodoTask task) {
         TodoTask todoTask = service.create(task);
-        var uri = new URI("/api/todos/" + todoTask.id());
+        URI uri = URI.create("/api/todos/" + todoTask.id());
         return Response.created(uri).entity(todoTask).build();
     }
 
@@ -58,11 +56,8 @@ public class TodoResourceImpl implements TodoResource {
 
     @Override
     public Response delete(Integer id) {
-        boolean result = service.delete(id);
-        if (result) {
-            return Response.noContent().build();
-        } else {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
+        return service.delete(id)
+                ? Response.noContent().build()
+                : Response.status(Response.Status.NOT_FOUND).build();
     }
 }

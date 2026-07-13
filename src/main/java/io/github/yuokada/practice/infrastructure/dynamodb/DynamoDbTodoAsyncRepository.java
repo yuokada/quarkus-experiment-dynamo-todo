@@ -128,5 +128,4 @@ public class DynamoDbTodoAsyncRepository implements TodoAsyncRepository {
                                         .build()))
                 .map(response -> Integer.parseInt(response.attributes().get("value").n()));
     }
-
 }
