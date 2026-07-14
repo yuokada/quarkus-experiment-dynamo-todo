@@ -50,6 +50,6 @@ public class IncrementResource {
     @DELETE
     @Path("/{key}")
     public Uni<Void> delete(@PathParam("key") String key) {
-        return service.del(key);
+        return service.delete(key);
     }
 }

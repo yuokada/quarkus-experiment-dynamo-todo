@@ -30,7 +30,7 @@ public class IncrementService {
         repository.increment(key, incrementBy);
     }
 
-    public Uni<Void> del(String key) {
+    public Uni<Void> delete(String key) {
         return repository.delete(key);
     }
 
