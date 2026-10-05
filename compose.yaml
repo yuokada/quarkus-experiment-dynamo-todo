@@ -1,20 +1,5 @@
 ---
 services:
-  valkey:
-    image: valkey/valkey:9.1.2
-    container_name: quarkus-react-todo-valkey
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "valkey-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    volumes:
-      - valkey-data:/data
-    command: ["valkey-server", "--appendonly", "yes"]
-
   dynamodb-local:
     image: amazon/dynamodb-local:3.3.1
     container_name: quarkus-react-todo-dynamodb
@@ -23,6 +8,3 @@ services:
       - "8000:8000"
     # To ease development, DynamoDB Local is exposed on port 8000
     command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-inMemory", "-port", "8000"]
-
-volumes:
-  valkey-data:

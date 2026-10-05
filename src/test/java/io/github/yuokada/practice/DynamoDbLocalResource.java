@@ -53,10 +53,7 @@ public class DynamoDbLocalResource implements QuarkusTestResourceLifecycleManage
                                 })
                         .join();
 
-        return Map.of(
-                "app.repository.type", "dynamodb",
-                "app.dynamodb.endpoint-override", endpoint,
-                "quarkus.redis.devservices.enabled", "false");
+        return Map.of("app.dynamodb.endpoint-override", endpoint);
     }
 
     @Override
