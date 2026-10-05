@@ -46,8 +46,8 @@ In practice, this means REST resources do not talk to Redis directly, and applic
 | Build container image (Jib) | `./mvnw package -Dquarkus.container-image.build=true` | Produces an OCI image via Jib; append `-Dquarkus.container-image.push=true` to push. |
 
 Toolchain:
-- Java: Temurin 25
-- Node.js: 24.14.0
+- Java: Temurin 25 (managed by `mise.toml`)
+- Node.js: 24 (managed by `mise.toml`)
 
 ## Quinoa Configuration
 `src/main/resources/application.properties` contains:
