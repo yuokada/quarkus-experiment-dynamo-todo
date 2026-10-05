@@ -42,7 +42,7 @@ import java.util.Map;
 
 public class DynamoDbLocalResource implements QuarkusTestResourceLifecycleManager {
 
-    private static final String IMAGE = "amazon/dynamodb-local:2.4.0";
+    private static final String IMAGE = "amazon/dynamodb-local:3.3.1";
 
     @SuppressWarnings("resource")
     private final GenericContainer<?> container =

@@ -8,7 +8,7 @@ import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
 
 public class RedisTestResource implements QuarkusTestResourceLifecycleManager {
 
-    private static final String VALKEY_IMAGE = "valkey/valkey:9.0.3";
+    private static final String VALKEY_IMAGE = "valkey/valkey:9.1.2";
 
     private RedisContainer redis;
 
