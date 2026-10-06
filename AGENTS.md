@@ -4,7 +4,7 @@ This document is a guide for contributors working in this repository. It lists c
 
 ## Project Structure
 - Backend (Java/Quarkus): `src/main/java/io/github/yuokada/practice/`
-- Resources/Configuration: `src/main/resources/` (`application.properties`, Redis load scripts, OpenAPI output location)
+- Resources/Configuration: `src/main/resources/` (`application.properties`, OpenAPI output location)
 - Frontend (React/Vite): `src/main/webui/`
 - Tests: `src/test/java/...`
 - CI: `.github/workflows/maven.yml`
@@ -24,8 +24,8 @@ Note: During dev, Quarkus proxies Vite (default 5173). OpenAPI output goes to `o
 - Lint/Format: Frontend uses Biome (`npm run biome:lint`, `npm run biome:format`). YAML/JSON are handled by pre-commit (`yamlfmt`, `check-yaml`, `check-json`).
 
 ## Testing Strategy
-- Framework: Quarkus JUnit5 + RestAssured (example: `TodoAsyncResourceTest`).
-- Execution: `./mvnw test`. Choose Redis DevServices or local `redis://localhost:6379/0` as needed.
+- Framework: Quarkus JUnit5 + RestAssured (example: `TodoAsyncDynamoDbResourceTest`).
+- Execution: `./mvnw test`. DynamoDB Local is managed automatically through Testcontainers.
 - Naming: Test classes end with `*Test.java`. Prefer API tests that approach end-to-end coverage.
 
 ## Commit / PR
@@ -33,6 +33,6 @@ Note: During dev, Quarkus proxies Vite (default 5173). OpenAPI output goes to `o
 - PR requirements: Overview/background, list of changes, verification steps (commands/screenshots), related issue links, impacted areas (API/configuration).
 
 ## Security / Configuration Tips
-- Redis: Comment out `quarkus.redis.hosts` when using DevServices. For local use, set `%dev.quarkus.redis.hosts=redis://localhost:6379/0`.
+- DynamoDB Local: Start it with `docker compose up dynamodb-local -d` for development; tests use Testcontainers.
 - Node/JDK: Follow versions in `mise.toml`; CI uses the same.
 - Containers: Use Jib (`quarkus-container-image-jib`) to build images.
