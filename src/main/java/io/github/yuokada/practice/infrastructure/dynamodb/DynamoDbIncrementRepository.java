@@ -42,13 +42,13 @@ public class DynamoDbIncrementRepository implements IncrementRepository {
         this.client = client;
         this.counterTableName = counterTableName;
         this.counterTable = enhancedClient.table(counterTableName, CounterItem.TABLE_SCHEMA);
-        this.asyncCounterTable =
-                enhancedAsyncClient.table(counterTableName, CounterItem.TABLE_SCHEMA);
+        this.asyncCounterTable = enhancedAsyncClient.table(counterTableName, CounterItem.TABLE_SCHEMA);
     }
 
     @Override
     public long get(String key) {
-        CounterItem item = counterTable.getItem(Key.builder().partitionValue(key).build());
+        CounterItem item =
+                counterTable.getItem(Key.builder().partitionValue(key).build());
         return item == null || item.getValue() == null ? 0L : item.getValue();
     }
 
@@ -62,34 +62,31 @@ public class DynamoDbIncrementRepository implements IncrementRepository {
 
     @Override
     public void increment(String key, long incrementBy) {
-        client.updateItem(
-                UpdateItemRequest.builder()
-                        .tableName(counterTableName)
-                        .key(Map.of("counterName", AttributeValue.fromS(key)))
-                        .updateExpression("ADD #val :incr")
-                        .expressionAttributeNames(Map.of("#val", "value"))
-                        .expressionAttributeValues(
-                                Map.of(":incr", AttributeValue.fromN(String.valueOf(incrementBy))))
-                        .build());
+        client.updateItem(UpdateItemRequest.builder()
+                .tableName(counterTableName)
+                .key(Map.of("counterName", AttributeValue.fromS(key)))
+                .updateExpression("ADD #val :incr")
+                .expressionAttributeNames(Map.of("#val", "value"))
+                .expressionAttributeValues(Map.of(":incr", AttributeValue.fromN(String.valueOf(incrementBy))))
+                .build());
     }
 
     @Override
     public Uni<Void> delete(String key) {
         return Uni.createFrom()
-                .completionStage(
-                        asyncCounterTable.deleteItem(Key.builder().partitionValue(key).build()))
+                .completionStage(asyncCounterTable.deleteItem(
+                        Key.builder().partitionValue(key).build()))
                 .replaceWithVoid();
     }
 
     @Override
     public Uni<List<String>> keys() {
         return Uni.createFrom()
-                .completionStage(DynamoDbUtils.collectToList(asyncCounterTable.scan().items()))
-                .map(
-                        items ->
-                                items.stream()
-                                        .map(CounterItem::getCounterName)
-                                        .filter(k -> !INTERNAL_KEYS.contains(k))
-                                        .collect(Collectors.toList()));
+                .completionStage(
+                        DynamoDbUtils.collectToList(asyncCounterTable.scan().items()))
+                .map(items -> items.stream()
+                        .map(CounterItem::getCounterName)
+                        .filter(k -> !INTERNAL_KEYS.contains(k))
+                        .collect(Collectors.toList()));
     }
 }

@@ -34,8 +34,7 @@ public class DynamoDbTodoAsyncRepository implements TodoAsyncRepository {
     public DynamoDbTodoAsyncRepository(
             DynamoDbAsyncClient client,
             DynamoDbEnhancedAsyncClient enhancedAsyncClient,
-            @ConfigProperty(name = "app.dynamodb.table.todo", defaultValue = "todo_tasks")
-                    String todoTableName,
+            @ConfigProperty(name = "app.dynamodb.table.todo", defaultValue = "todo_tasks") String todoTableName,
             @ConfigProperty(name = "app.dynamodb.table.counter", defaultValue = "app_counters")
                     String counterTableName) {
         this.client = client;
@@ -47,81 +46,64 @@ public class DynamoDbTodoAsyncRepository implements TodoAsyncRepository {
     public Uni<List<TodoTask>> findAll() {
         return Uni.createFrom()
                 .completionStage(DynamoDbUtils.collectToList(todoTable.scan().items()))
-                .map(
-                        items ->
-                                items.stream()
-                                        .map(TodoTaskItem::toTask)
-                                        .sorted(Comparator.comparingInt(TodoTask::id))
-                                        .collect(Collectors.toList()));
+                .map(items -> items.stream()
+                        .map(TodoTaskItem::toTask)
+                        .sorted(Comparator.comparingInt(TodoTask::id))
+                        .collect(Collectors.toList()));
     }
 
     @Override
     public Uni<TodoTask> findById(String id) {
         return Uni.createFrom()
-                .completionStage(
-                        todoTable.getItem(
-                                Key.builder().partitionValue(Integer.parseInt(id)).build()))
+                .completionStage(todoTable.getItem(
+                        Key.builder().partitionValue(Integer.parseInt(id)).build()))
                 .map(item -> item == null ? null : item.toTask());
     }
 
     @Override
     public Uni<TodoTask> create(TodoTask task) {
-        return nextId().flatMap(
-                        nextId -> {
-                            long now = System.currentTimeMillis();
-                            TodoTask newTask =
-                                    new TodoTask(
-                                            nextId, task.title(), task.isCompleted(), now, now);
-                            return Uni.createFrom()
-                                    .completionStage(todoTable.putItem(TodoTaskItem.from(newTask)))
-                                    .map(ignored -> newTask);
-                        });
+        return nextId().flatMap(nextId -> {
+            long now = System.currentTimeMillis();
+            TodoTask newTask = new TodoTask(nextId, task.title(), task.isCompleted(), now, now);
+            return Uni.createFrom()
+                    .completionStage(todoTable.putItem(TodoTaskItem.from(newTask)))
+                    .map(ignored -> newTask);
+        });
     }
 
     @Override
     public Uni<TodoTask> update(Integer id, TodoTask task) {
-        return findById(id.toString())
-                .flatMap(
-                        current -> {
-                            if (current == null) {
-                                return Uni.createFrom().nullItem();
-                            }
-                            TodoTask updated =
-                                    new TodoTask(
-                                            id,
-                                            task.title(),
-                                            task.isCompleted(),
-                                            current.createdAt(),
-                                            System.currentTimeMillis());
-                            return Uni.createFrom()
-                                    .completionStage(todoTable.putItem(TodoTaskItem.from(updated)))
-                                    .map(ignored -> updated);
-                        });
+        return findById(id.toString()).flatMap(current -> {
+            if (current == null) {
+                return Uni.createFrom().nullItem();
+            }
+            TodoTask updated =
+                    new TodoTask(id, task.title(), task.isCompleted(), current.createdAt(), System.currentTimeMillis());
+            return Uni.createFrom()
+                    .completionStage(todoTable.putItem(TodoTaskItem.from(updated)))
+                    .map(ignored -> updated);
+        });
     }
 
     @Override
     public Uni<Boolean> delete(Integer id) {
         return Uni.createFrom()
-                .completionStage(todoTable.deleteItem(Key.builder().partitionValue(id).build()))
+                .completionStage(
+                        todoTable.deleteItem(Key.builder().partitionValue(id).build()))
                 .map(deleted -> deleted != null);
     }
 
     private Uni<Integer> nextId() {
         return Uni.createFrom()
-                .completionStage(
-                        client.updateItem(
-                                UpdateItemRequest.builder()
-                                        .tableName(counterTableName)
-                                        .key(
-                                                Map.of(
-                                                        "counterName",
-                                                        AttributeValue.fromS(TODO_ID_COUNTER)))
-                                        .updateExpression("ADD #val :incr")
-                                        .expressionAttributeNames(Map.of("#val", "value"))
-                                        .expressionAttributeValues(
-                                                Map.of(":incr", AttributeValue.fromN("2")))
-                                        .returnValues(ReturnValue.UPDATED_NEW)
-                                        .build()))
-                .map(response -> Integer.parseInt(response.attributes().get("value").n()));
+                .completionStage(client.updateItem(UpdateItemRequest.builder()
+                        .tableName(counterTableName)
+                        .key(Map.of("counterName", AttributeValue.fromS(TODO_ID_COUNTER)))
+                        .updateExpression("ADD #val :incr")
+                        .expressionAttributeNames(Map.of("#val", "value"))
+                        .expressionAttributeValues(Map.of(":incr", AttributeValue.fromN("2")))
+                        .returnValues(ReturnValue.UPDATED_NEW)
+                        .build()))
+                .map(response ->
+                        Integer.parseInt(response.attributes().get("value").n()));
     }
 }

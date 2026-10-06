@@ -20,30 +20,29 @@ final class DynamoDbUtils {
      */
     static <T> CompletableFuture<List<T>> collectToList(Publisher<T> publisher) {
         CompletableFuture<List<T>> future = new CompletableFuture<>();
-        publisher.subscribe(
-                new Subscriber<T>() {
-                    private final List<T> items = new ArrayList<>();
+        publisher.subscribe(new Subscriber<T>() {
+            private final List<T> items = new ArrayList<>();
 
-                    @Override
-                    public void onSubscribe(Subscription s) {
-                        s.request(Long.MAX_VALUE);
-                    }
+            @Override
+            public void onSubscribe(Subscription s) {
+                s.request(Long.MAX_VALUE);
+            }
 
-                    @Override
-                    public void onNext(T item) {
-                        items.add(item);
-                    }
+            @Override
+            public void onNext(T item) {
+                items.add(item);
+            }
 
-                    @Override
-                    public void onError(Throwable t) {
-                        future.completeExceptionally(t);
-                    }
+            @Override
+            public void onError(Throwable t) {
+                future.completeExceptionally(t);
+            }
 
-                    @Override
-                    public void onComplete() {
-                        future.complete(items);
-                    }
-                });
+            @Override
+            public void onComplete() {
+                future.complete(items);
+            }
+        });
         return future;
     }
 }

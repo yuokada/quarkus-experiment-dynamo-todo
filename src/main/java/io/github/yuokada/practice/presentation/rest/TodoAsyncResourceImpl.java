@@ -37,13 +37,12 @@ public class TodoAsyncResourceImpl implements TodoAsyncResource {
     public CompletionStage<Response> detail(Integer id) {
         return service.task(id.toString())
                 .onItem()
-                .transform(
-                        todoTask -> {
-                            if (todoTask == null) {
-                                return Response.status(Response.Status.NOT_FOUND).build();
-                            }
-                            return Response.ok(todoTask).build();
-                        })
+                .transform(todoTask -> {
+                    if (todoTask == null) {
+                        return Response.status(Response.Status.NOT_FOUND).build();
+                    }
+                    return Response.ok(todoTask).build();
+                })
                 .subscribeAsCompletionStage();
     }
 
@@ -51,11 +50,9 @@ public class TodoAsyncResourceImpl implements TodoAsyncResource {
     public CompletionStage<Response> post(TodoTask task) {
         return service.create(task)
                 .onItem()
-                .transform(
-                        todoTask ->
-                                Response.created(URI.create("/api/async/todos/" + todoTask.id()))
-                                        .entity(todoTask)
-                                        .build())
+                .transform(todoTask -> Response.created(URI.create("/api/async/todos/" + todoTask.id()))
+                        .entity(todoTask)
+                        .build())
                 .subscribeAsCompletionStage();
     }
 
@@ -63,14 +60,13 @@ public class TodoAsyncResourceImpl implements TodoAsyncResource {
     public CompletionStage<Response> put(Integer id, TodoTask task) {
         return service.update(id, task)
                 .onItem()
-                .transform(
-                        todoTask -> {
-                            if (todoTask == null) {
-                                LOGGER.infof("Task ID not found: %d", id);
-                                return Response.status(Response.Status.NOT_FOUND).build();
-                            }
-                            return Response.ok(todoTask).build();
-                        })
+                .transform(todoTask -> {
+                    if (todoTask == null) {
+                        LOGGER.infof("Task ID not found: %d", id);
+                        return Response.status(Response.Status.NOT_FOUND).build();
+                    }
+                    return Response.ok(todoTask).build();
+                })
                 .subscribeAsCompletionStage();
     }
 
@@ -78,11 +74,9 @@ public class TodoAsyncResourceImpl implements TodoAsyncResource {
     public CompletionStage<Response> delete(Integer id) {
         return service.delete(id)
                 .onItem()
-                .transform(
-                        deleteResult ->
-                                deleteResult
-                                        ? Response.noContent().build()
-                                        : Response.status(Response.Status.NOT_FOUND).build())
+                .transform(deleteResult -> deleteResult
+                        ? Response.noContent().build()
+                        : Response.status(Response.Status.NOT_FOUND).build())
                 .subscribeAsCompletionStage();
     }
 }

@@ -32,8 +32,7 @@ public class DynamoDbTodoRepository implements TodoRepository {
     public DynamoDbTodoRepository(
             DynamoDbClient client,
             DynamoDbEnhancedClient enhancedClient,
-            @ConfigProperty(name = "app.dynamodb.table.todo", defaultValue = "todo_tasks")
-                    String todoTableName,
+            @ConfigProperty(name = "app.dynamodb.table.todo", defaultValue = "todo_tasks") String todoTableName,
             @ConfigProperty(name = "app.dynamodb.table.counter", defaultValue = "app_counters")
                     String counterTableName) {
         this.client = client;
@@ -71,38 +70,28 @@ public class DynamoDbTodoRepository implements TodoRepository {
             return null;
         }
         TodoTask updated =
-                new TodoTask(
-                        id,
-                        task.title(),
-                        task.isCompleted(),
-                        current.createdAt(),
-                        System.currentTimeMillis());
+                new TodoTask(id, task.title(), task.isCompleted(), current.createdAt(), System.currentTimeMillis());
         todoTable.putItem(TodoTaskItem.from(updated));
         return updated;
     }
 
     @Override
     public boolean delete(Integer id) {
-        TodoTaskItem deleted = todoTable.deleteItem(Key.builder().partitionValue(id).build());
+        TodoTaskItem deleted =
+                todoTable.deleteItem(Key.builder().partitionValue(id).build());
         return deleted != null;
     }
 
     private Integer nextId() {
-        var attrs =
-                client.updateItem(
-                                UpdateItemRequest.builder()
-                                        .tableName(counterTableName)
-                                        .key(
-                                                Map.of(
-                                                        "counterName",
-                                                        AttributeValue.fromS(TODO_ID_COUNTER)))
-                                        .updateExpression("ADD #val :incr")
-                                        .expressionAttributeNames(Map.of("#val", "value"))
-                                        .expressionAttributeValues(
-                                                Map.of(":incr", AttributeValue.fromN("2")))
-                                        .returnValues(ReturnValue.UPDATED_NEW)
-                                        .build())
-                        .attributes();
+        var attrs = client.updateItem(UpdateItemRequest.builder()
+                        .tableName(counterTableName)
+                        .key(Map.of("counterName", AttributeValue.fromS(TODO_ID_COUNTER)))
+                        .updateExpression("ADD #val :incr")
+                        .expressionAttributeNames(Map.of("#val", "value"))
+                        .expressionAttributeValues(Map.of(":incr", AttributeValue.fromN("2")))
+                        .returnValues(ReturnValue.UPDATED_NEW)
+                        .build())
+                .attributes();
         return Integer.parseInt(attrs.get("value").n());
     }
 }

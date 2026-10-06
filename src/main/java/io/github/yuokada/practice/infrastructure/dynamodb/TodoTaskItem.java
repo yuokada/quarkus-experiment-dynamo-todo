@@ -8,41 +8,25 @@ import io.github.yuokada.practice.domain.model.TodoTask;
 
 public class TodoTaskItem {
 
-    public static final TableSchema<TodoTaskItem> TABLE_SCHEMA =
-            StaticTableSchema.builder(TodoTaskItem.class)
-                    .newItemSupplier(TodoTaskItem::new)
-                    .addAttribute(
-                            Integer.class,
-                            a ->
-                                    a.name("id")
-                                            .getter(TodoTaskItem::getId)
-                                            .setter(TodoTaskItem::setId)
-                                            .tags(StaticAttributeTags.primaryPartitionKey()))
-                    .addAttribute(
-                            String.class,
-                            a ->
-                                    a.name("title")
-                                            .getter(TodoTaskItem::getTitle)
-                                            .setter(TodoTaskItem::setTitle))
-                    .addAttribute(
-                            Boolean.class,
-                            a ->
-                                    a.name("completed")
-                                            .getter(TodoTaskItem::getCompleted)
-                                            .setter(TodoTaskItem::setCompleted))
-                    .addAttribute(
-                            Long.class,
-                            a ->
-                                    a.name("createdAt")
-                                            .getter(TodoTaskItem::getCreatedAt)
-                                            .setter(TodoTaskItem::setCreatedAt))
-                    .addAttribute(
-                            Long.class,
-                            a ->
-                                    a.name("updatedAt")
-                                            .getter(TodoTaskItem::getUpdatedAt)
-                                            .setter(TodoTaskItem::setUpdatedAt))
-                    .build();
+    public static final TableSchema<TodoTaskItem> TABLE_SCHEMA = StaticTableSchema.builder(TodoTaskItem.class)
+            .newItemSupplier(TodoTaskItem::new)
+            .addAttribute(Integer.class, a -> a.name("id")
+                    .getter(TodoTaskItem::getId)
+                    .setter(TodoTaskItem::setId)
+                    .tags(StaticAttributeTags.primaryPartitionKey()))
+            .addAttribute(
+                    String.class,
+                    a -> a.name("title").getter(TodoTaskItem::getTitle).setter(TodoTaskItem::setTitle))
+            .addAttribute(
+                    Boolean.class,
+                    a -> a.name("completed").getter(TodoTaskItem::getCompleted).setter(TodoTaskItem::setCompleted))
+            .addAttribute(
+                    Long.class,
+                    a -> a.name("createdAt").getter(TodoTaskItem::getCreatedAt).setter(TodoTaskItem::setCreatedAt))
+            .addAttribute(
+                    Long.class,
+                    a -> a.name("updatedAt").getter(TodoTaskItem::getUpdatedAt).setter(TodoTaskItem::setUpdatedAt))
+            .build();
 
     private Integer id;
     private String title;

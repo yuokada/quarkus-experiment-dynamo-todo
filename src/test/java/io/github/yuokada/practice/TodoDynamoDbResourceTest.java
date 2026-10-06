@@ -111,7 +111,10 @@ class TodoDynamoDbResourceTest {
     void delete() {
         TodoTask createdTask = createTodo("sync delete task");
 
-        given().when().delete("/api/todos/%d".formatted(createdTask.id())).then().statusCode(204);
+        given().when()
+                .delete("/api/todos/%d".formatted(createdTask.id()))
+                .then()
+                .statusCode(204);
     }
 
     @Test

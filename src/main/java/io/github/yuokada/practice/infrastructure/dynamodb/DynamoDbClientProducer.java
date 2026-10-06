@@ -32,9 +32,7 @@ public class DynamoDbClientProducer {
     @ApplicationScoped
     public DynamoDbClient dynamoDbClient() {
         var builder =
-                DynamoDbClient.builder()
-                        .region(Region.of(region))
-                        .httpClientBuilder(UrlConnectionHttpClient.builder());
+                DynamoDbClient.builder().region(Region.of(region)).httpClientBuilder(UrlConnectionHttpClient.builder());
         applyLocalEndpoint(builder);
         return builder.build();
     }
@@ -42,10 +40,9 @@ public class DynamoDbClientProducer {
     @Produces
     @ApplicationScoped
     public DynamoDbAsyncClient dynamoDbAsyncClient() {
-        var builder =
-                DynamoDbAsyncClient.builder()
-                        .region(Region.of(region))
-                        .httpClientBuilder(NettyNioAsyncHttpClient.builder());
+        var builder = DynamoDbAsyncClient.builder()
+                .region(Region.of(region))
+                .httpClientBuilder(NettyNioAsyncHttpClient.builder());
         applyLocalEndpoint(builder);
         return builder.build();
     }
@@ -58,18 +55,13 @@ public class DynamoDbClientProducer {
 
     @Produces
     @ApplicationScoped
-    public DynamoDbEnhancedAsyncClient dynamoDbEnhancedAsyncClient(
-            DynamoDbAsyncClient asyncClient) {
+    public DynamoDbEnhancedAsyncClient dynamoDbEnhancedAsyncClient(DynamoDbAsyncClient asyncClient) {
         return DynamoDbEnhancedAsyncClient.builder().dynamoDbClient(asyncClient).build();
     }
 
     private void applyLocalEndpoint(AwsClientBuilder<?, ?> builder) {
-        endpointOverride.ifPresent(
-                ep ->
-                        builder.endpointOverride(URI.create(ep))
-                                .credentialsProvider(
-                                        StaticCredentialsProvider.create(
-                                                AwsBasicCredentials.create(
-                                                        DUMMY_CREDENTIAL, DUMMY_CREDENTIAL))));
+        endpointOverride.ifPresent(ep -> builder.endpointOverride(URI.create(ep))
+                .credentialsProvider(StaticCredentialsProvider.create(
+                        AwsBasicCredentials.create(DUMMY_CREDENTIAL, DUMMY_CREDENTIAL))));
     }
 }
