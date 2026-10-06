@@ -1,4 +1,4 @@
-# Quarkus ArC の利用履歴と `@LookupIfProperty`
+# Quarkus ArC の利用履歴と条件付き Bean
 
 この文書は、Quarkus の CDI コンテナである ArC がこのリポジトリでどのように使われているかと、
 `io.quarkus.arc` パッケージの API を直接利用した履歴をまとめます。
@@ -25,6 +25,10 @@ ArC がこれらを実装します。
 一方、現在の本番コードには `io.quarkus.arc.*` の直接 import はありません。
 DynamoDB 実装だけになったため、実行時にリポジトリ実装を選択する必要がなくなり、
 `@LookupIfProperty` を含む直接利用は削除されています。
+
+設定値については、`application.properties` で `%dev`、`%test`、`%prod` の
+プロファイル別設定を使用しています。ただし、Bean クラスをプロファイル別に切り替える
+`@IfBuildProfile` と `@UnlessBuildProfile` は、現在も過去も使用していません。
 
 ## 利用履歴
 
@@ -122,6 +126,9 @@ Git 履歴全体を `io.quarkus.arc` の直接参照で調査した結果は次�
 | `io.quarkus.arc.lookup.LookupIfProperty` | 2026-03-15からPR #30まで、上記4クラスで利用 | 未使用 |
 | `io.quarkus.arc.lookup.LookupUnlessProperty` | 利用実績なし。この文書の一般例でのみ説明 | 未使用 |
 | `io.quarkus.arc.properties.IfBuildProperty` | 利用実績なし。比較対象としてのみ説明 | 未使用 |
+| `io.quarkus.arc.properties.UnlessBuildProperty` | 利用実績なし。比較対象としてのみ説明 | 未使用 |
+| `io.quarkus.arc.profile.IfBuildProfile` | 利用実績なし。この文書で利用方法を説明 | 未使用 |
+| `io.quarkus.arc.profile.UnlessBuildProfile` | 利用実績なし。この文書で利用方法を説明 | 未使用 |
 | その他の `io.quarkus.arc.*` API | 直接利用の履歴なし | 未使用 |
 
 `@Typed` はこの設計で重要でしたが、`io.quarkus.arc` ではなく
@@ -218,16 +225,85 @@ storage.type=dynamodb
 - フォールバック実装を用意する場合は、設定欠落時の挙動を
   `lookupIfMissing` で明示すると安全です。
 
-## `@IfBuildProperty` との違い
+## プロファイル別の Bean 選択
 
-`@LookupIfProperty` は実行時設定を使い、プログラム的ルックアップの候補を選びます。
-一方、`io.quarkus.arc.properties.IfBuildProperty` はビルド時の条件で Bean を有効化します。
+`io.quarkus.arc.profile.IfBuildProfile` は、指定した Quarkus プロファイルがビルド時に
+有効な場合だけ Bean を有効化します。`UnlessBuildProfile` はその逆です。どちらも Bean クラス、
+producer method、producer field、stereotype に付与できます。
 
-- 実行環境ごとに同じ成果物の実装を切り替える: `@LookupIfProperty`
-- 成果物のビルド時に不要な Bean を除外する: `@IfBuildProperty`
+たとえば、開発・テストではローカル実装、本番では AWS 上の実装を使う場合は次のように書けます。
 
-直接注入の曖昧性を解消する目的で `@LookupIfProperty` を使わないことが重要です。
-実行時選択が不要なら、CDI qualifier や単一実装の直接注入の方が単純です。
+```java
+import jakarta.enterprise.context.ApplicationScoped;
+
+import io.quarkus.arc.profile.IfBuildProfile;
+
+@ApplicationScoped
+@IfBuildProfile(anyOf = { "dev", "test" })
+class LocalTodoRepository implements TodoRepository {
+    // ...
+}
+
+@ApplicationScoped
+@IfBuildProfile("prod")
+class DynamoDbTodoRepository implements TodoRepository {
+    // ...
+}
+```
+
+条件に合わない Bean はビルド時に無効になるため、各クラスが同じインターフェースを実装していても
+`TodoRepository` を通常どおり直接注入できます。
+
+```java
+@Inject
+TodoRepository repository;
+```
+
+特定のプロファイル以外で有効にしたい場合は `@UnlessBuildProfile` を使用します。
+
+```java
+import io.quarkus.arc.profile.UnlessBuildProfile;
+
+@ApplicationScoped
+@UnlessBuildProfile("test")
+class ExternalNotificationService implements NotificationService {
+    // ...
+}
+```
+
+両アノテーションには、単一プロファイルを指定する `value` に加え、すべてのプロファイルが
+有効な場合に一致する `allOf` と、いずれかが有効な場合に一致する `anyOf` があります。
+同じ Bean に `@IfBuildProfile` と `@UnlessBuildProfile` の両方を付けた場合は、
+両方の条件を満たす必要があります。
+
+### プロファイル別設定との違い
+
+設定値だけを切り替える場合はアノテーションや専用クラスは不要です。このリポジトリでは、
+たとえば次のように DynamoDB の接続先を切り替えています。
+
+```properties
+%dev.app.dynamodb.endpoint-override=http://localhost:8000
+%test.app.dynamodb.endpoint-override=http://localhost:8000
+```
+
+- `%dev.key=value`: プロファイルごとに設定値を変える
+- `@IfBuildProfile` / `@UnlessBuildProfile`: プロファイルごとに Bean の有無を変える
+
+### 条件付き Bean 選択の使い分け
+
+| 目的 | 手段 | 判定時点 | 注入方法 |
+| --- | --- | --- | --- |
+| 同じ成果物で実行時設定に応じて候補を変える | `@LookupIfProperty` / `@LookupUnlessProperty` | 実行時 | `Instance<T>` によるプログラム的ルックアップ |
+| 設定プロパティに応じて Bean 自体を有効化する | `@IfBuildProperty` / `@UnlessBuildProperty` | ビルド時 | 通常の直接注入が可能 |
+| Quarkus プロファイルに応じて Bean 自体を有効化する | `@IfBuildProfile` / `@UnlessBuildProfile` | ビルド時 | 通常の直接注入が可能 |
+
+`@IfBuildProfile` と `@UnlessBuildProfile` は、ビルド時プロファイルを使う点に注意してください。
+ビルド済み成果物の起動時設定だけを変えて、除外された Bean を復活させることはできません。
+同じ成果物のまま実装を切り替える必要がある場合は、`@LookupIfProperty` などの実行時選択を
+検討します。
+
+直接注入の曖昧性を解消する目的で `@LookupIfProperty` を使わないことも重要です。
+実行時選択が不要なら、ビルド時条件、CDI qualifier、または単一実装の直接注入の方が単純です。
 
 ## この履歴から得られる指針
 
@@ -236,10 +312,13 @@ storage.type=dynamodb
   Bean type と注入先を明確にする。
 - 実行時選択のためだけに仕組みを増やさず、実装が1つになった時点で直接注入へ戻す。
 - 外部クライアントの遅延初期化が目的なら、Bean の生成時点と producer の依存関係も確認する。
-- ビルド時に Bean 自体を除外したい場合は `@IfBuildProperty` など別の仕組みを検討する。
+- ビルド時に Bean 自体を除外したい場合は、条件の種類に応じて `@IfBuildProperty` または
+  `@IfBuildProfile` を検討する。
 
 ## 参考資料
 
 - [Quarkus CDI Reference: Declaratively Choose Beans That Can Be Obtained by Programmatic Lookup](https://quarkus.io/guides/cdi-reference#declaratively-choose-beans-that-can-be-obtained-by-programmatic-lookup)
 - [Quarkus `LookupIfProperty` source](https://github.com/quarkusio/quarkus/blob/main/extensions/arc/runtime/src/main/java/io/quarkus/arc/lookup/LookupIfProperty.java)
+- [Quarkus `IfBuildProfile` source](https://github.com/quarkusio/quarkus/blob/main/extensions/arc/runtime/src/main/java/io/quarkus/arc/profile/IfBuildProfile.java)
+- [Quarkus `UnlessBuildProfile` source](https://github.com/quarkusio/quarkus/blob/main/extensions/arc/runtime/src/main/java/io/quarkus/arc/profile/UnlessBuildProfile.java)
 - [Jakarta CDI `Typed` API](https://jakarta.ee/specifications/cdi/4.1/apidocs/jakarta.enterprise.inject/jakarta/enterprise/inject/typed)
