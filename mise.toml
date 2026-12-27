@@ -1,4 +1,4 @@
 [tools]
 java = "temurin-25"
 node = "24"
-quarkus = "3.40"
+quarkus = "4.0.2"
