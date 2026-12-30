@@ -93,7 +93,8 @@ class TodoDynamoDbResourceTest {
                 .statusCode(200)
                 .body("id", is(createdTask.id()))
                 .body("title", is("updated sync task"))
-                .body("completed", is(true));
+                .body("completed", is(true))
+                .body("createdAt", is(createdTask.createdAt()));
     }
 
     @Test

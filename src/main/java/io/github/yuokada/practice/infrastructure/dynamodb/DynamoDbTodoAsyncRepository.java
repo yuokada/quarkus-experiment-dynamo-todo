@@ -15,6 +15,7 @@ import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedAsyncClient;
 import software.amazon.awssdk.enhanced.dynamodb.Key;
 import software.amazon.awssdk.services.dynamodb.DynamoDbAsyncClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
 import software.amazon.awssdk.services.dynamodb.model.ReturnValue;
 import software.amazon.awssdk.services.dynamodb.model.UpdateItemRequest;
 
@@ -73,16 +74,13 @@ public class DynamoDbTodoAsyncRepository implements TodoAsyncRepository {
 
     @Override
     public Uni<TodoTask> update(Integer id, TodoTask task) {
-        return findById(id.toString()).flatMap(current -> {
-            if (current == null) {
-                return Uni.createFrom().nullItem();
-            }
-            TodoTask updated =
-                    new TodoTask(id, task.title(), task.isCompleted(), current.createdAt(), System.currentTimeMillis());
-            return Uni.createFrom()
-                    .completionStage(todoTable.putItem(TodoTaskItem.from(updated)))
-                    .map(ignored -> updated);
-        });
+        return Uni.createFrom()
+                .completionStage(() -> client.updateItem(TodoTaskItem.updateRequest(todoTable.tableName(), id, task)))
+                .map(response -> TodoTaskItem.TABLE_SCHEMA
+                        .mapToItem(response.attributes())
+                        .toTask())
+                .onFailure(ConditionalCheckFailedException.class)
+                .recoverWithNull();
     }
 
     @Override

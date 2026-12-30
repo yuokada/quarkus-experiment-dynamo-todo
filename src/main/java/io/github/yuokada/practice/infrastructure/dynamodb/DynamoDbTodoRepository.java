@@ -13,6 +13,7 @@ import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
 import software.amazon.awssdk.enhanced.dynamodb.Key;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
 import software.amazon.awssdk.services.dynamodb.model.ReturnValue;
 import software.amazon.awssdk.services.dynamodb.model.UpdateItemRequest;
 
@@ -65,14 +66,12 @@ public class DynamoDbTodoRepository implements TodoRepository {
 
     @Override
     public TodoTask update(Integer id, TodoTask task) {
-        TodoTask current = findById(id);
-        if (current == null) {
+        try {
+            var response = client.updateItem(TodoTaskItem.updateRequest(todoTable.tableName(), id, task));
+            return TodoTaskItem.TABLE_SCHEMA.mapToItem(response.attributes()).toTask();
+        } catch (ConditionalCheckFailedException exception) {
             return null;
         }
-        TodoTask updated =
-                new TodoTask(id, task.title(), task.isCompleted(), current.createdAt(), System.currentTimeMillis());
-        todoTable.putItem(TodoTaskItem.from(updated));
-        return updated;
     }
 
     @Override

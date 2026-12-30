@@ -1,8 +1,13 @@
 package io.github.yuokada.practice.infrastructure.dynamodb;
 
+import java.util.Map;
+
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.StaticAttributeTags;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.StaticTableSchema;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.ReturnValue;
+import software.amazon.awssdk.services.dynamodb.model.UpdateItemRequest;
 
 import io.github.yuokada.practice.domain.model.TodoTask;
 
@@ -86,6 +91,22 @@ public class TodoTaskItem {
         item.setCreatedAt(task.createdAt());
         item.setUpdatedAt(task.updatedAt());
         return item;
+    }
+
+    static UpdateItemRequest updateRequest(String tableName, Integer id, TodoTask task) {
+        return UpdateItemRequest.builder()
+                .tableName(tableName)
+                .key(Map.of("id", AttributeValue.fromN(id.toString())))
+                .conditionExpression("attribute_exists(#id)")
+                .updateExpression("SET #title = :title, #completed = :completed, #updatedAt = :updatedAt")
+                .expressionAttributeNames(
+                        Map.of("#id", "id", "#title", "title", "#completed", "completed", "#updatedAt", "updatedAt"))
+                .expressionAttributeValues(Map.of(
+                        ":title", AttributeValue.fromS(task.title()),
+                        ":completed", AttributeValue.fromBool(task.isCompleted()),
+                        ":updatedAt", AttributeValue.fromN(Long.toString(System.currentTimeMillis()))))
+                .returnValues(ReturnValue.ALL_NEW)
+                .build();
     }
 
     public TodoTask toTask() {

@@ -93,7 +93,8 @@ class TodoAsyncDynamoDbResourceTest {
                 .statusCode(200)
                 .body("id", is(createdTask.id()))
                 .body("title", is("my new async task updated"))
-                .body("completed", is(false));
+                .body("completed", is(false))
+                .body("createdAt", is(createdTask.createdAt()));
     }
 
     @Test
