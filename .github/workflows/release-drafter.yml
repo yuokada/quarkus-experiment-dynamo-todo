@@ -2,7 +2,6 @@
 name: Release Drafter
 
 on:
-  # pull_request event is required only for autolabeler
   pull_request:
     types: [opened, reopened, synchronize]
 
@@ -16,6 +15,6 @@ jobs:
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
-      - uses: release-drafter/release-drafter@v7
+      - uses: release-drafter/release-drafter/autolabeler@v8
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
