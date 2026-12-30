@@ -10,6 +10,8 @@ updates:
     schedule:
       interval: "monthly"
     # open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     ignore:
       - dependency-name: "io.quarkus.platform:*"
         update-types: ["version-update:semver-minor"]
@@ -26,6 +28,8 @@ updates:
     directory: "/src/main/webui"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7  
     groups:
       react-dependencies:
         patterns:
