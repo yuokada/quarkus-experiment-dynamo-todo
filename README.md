@@ -3,7 +3,7 @@
 This project combines a Quarkus REST backend with a Vite/React Todo UI using the Quarkiverse Quinoa extension. DynamoDB is used as the data store backing the Todo API.
 
 ## Architecture at a Glance
-- **Backend**: Quarkus 3 + RESTEasy Reactive + AWS SDK for Java 2.x. The Java code is organized into domain, application, infrastructure, and presentation packages under `src/main/java/io/github/yuokada/practice`.
+- **Backend**: Quarkus 4 + Quarkus REST + AWS SDK for Java 2.x. The Java code is organized into domain, application, infrastructure, and presentation packages under `src/main/java/io/github/yuokada/practice`.
 - **Frontend**: React (Vite) with the main logic in `src/main/webui/src/App.jsx`.
 - **Storage**: DynamoDB in production and DynamoDB Local for development and tests. Tasks are stored as the `TodoTask` record.
 - **Quinoa**: Bridges Quarkus and the Vite app. In dev mode it proxies the Vite dev server; in prod it serves the built `dist/index.html` and assets.
@@ -33,7 +33,7 @@ In practice, this means REST resources do not talk to DynamoDB directly, and app
 | --- | --- | --- |
 | Backend + frontend live coding | `./mvnw compile quarkus:dev` | Launches Quarkus dev mode and Quinoa-managed Vite dev server at `http://localhost:8080`. Dev UI at `/q/dev`. |
 | Backend tests | `./mvnw test` | Starts DynamoDB Local through Testcontainers. |
-| Package JAR | `./mvnw package` | Artifacts end up in `target/quarkus-app/`. |
+| Package JAR | `./mvnw package` | The runnable JAR is generated at `target/*-runner.jar`. |
 | Native build | `./mvnw package -Pnative` | Add `-Dquarkus.native.container-build=true` to build via container. |
 | Start DynamoDB Local | `docker compose up dynamodb-local -d` | Exposes DynamoDB Local on `localhost:8000`. |
 | Init DynamoDB tables | `./scripts/init-dynamodb.sh` | Creates `todo_tasks` and `app_counters` tables. Requires AWS CLI. |
@@ -43,16 +43,17 @@ In practice, this means REST resources do not talk to DynamoDB directly, and app
 | Build container image (Jib) | `./mvnw package -Dquarkus.container-image.build=true` | Produces an OCI image via Jib; append `-Dquarkus.container-image.push=true` to push. |
 
 Toolchain:
-- Java: Temurin 25 (managed by `mise.toml`)
-- Node.js: 24 (managed by `mise.toml`)
+- Java: Temurin 25 (managed by `mise.toml`). The Maven build targets Java 21 bytecode.
+- Node.js: 26 LTS (managed by `mise.toml`)
+- Quarkus CLI: matches the Quarkus platform version in `pom.xml` (managed by `mise.toml`)
 
 ## Quinoa Configuration
 `src/main/resources/application.properties` contains:
 ```properties
-quarkus.quinoa.dev-server-port=5173
+quarkus.quinoa.dev-server.port=5173
 quarkus.quinoa.build-dir=dist
-quarkus.quinoa.index-page=index.html
 quarkus.quinoa.enable-spa-routing=true
+%dev.quarkus.quinoa.dev-server.index-page=/
 ```
 This mimics the setup recommended in the [Advanced Guides](https://docs.quarkiverse.io/quarkus-quinoa/dev/advanced-guides.html). Dev mode proxies Vite, while prod serves the generated `dist/index.html` and falls back to it for SPA routing.
 

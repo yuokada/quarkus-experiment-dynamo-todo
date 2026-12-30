@@ -22,7 +22,7 @@ import software.amazon.awssdk.services.dynamodb.waiters.DynamoDbWaiter;
 
 public class DynamoDbLocalResource implements QuarkusTestResourceLifecycleManager {
 
-    private static final String IMAGE = "amazon/dynamodb-local:3.3.1";
+    private static final String IMAGE = "amazon/dynamodb-local:3.3.2";
     private static final String TABLE_TODO = "todo_tasks";
     private static final String TABLE_COUNTER = "app_counters";
 

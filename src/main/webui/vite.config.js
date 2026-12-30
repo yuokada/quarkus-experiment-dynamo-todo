@@ -6,7 +6,6 @@ import react from '@vitejs/plugin-react'
 //   plugins: [react()],
 // })
 export default defineConfig({
-  base: '', // depending on your application, base can also be "/"
   plugins: [react()],
   server: {
     open: false // this ensures that the browser opens upon server start
