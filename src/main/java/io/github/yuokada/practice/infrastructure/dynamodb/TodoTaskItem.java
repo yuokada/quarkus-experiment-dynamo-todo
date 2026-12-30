@@ -10,10 +10,12 @@ public class TodoTaskItem {
 
     public static final TableSchema<TodoTaskItem> TABLE_SCHEMA = StaticTableSchema.builder(TodoTaskItem.class)
             .newItemSupplier(TodoTaskItem::new)
-            .addAttribute(Integer.class, a -> a.name("id")
-                    .getter(TodoTaskItem::getId)
-                    .setter(TodoTaskItem::setId)
-                    .tags(StaticAttributeTags.primaryPartitionKey()))
+            .addAttribute(
+                    Integer.class,
+                    a -> a.name("id")
+                            .getter(TodoTaskItem::getId)
+                            .setter(TodoTaskItem::setId)
+                            .tags(StaticAttributeTags.primaryPartitionKey()))
             .addAttribute(
                     String.class,
                     a -> a.name("title").getter(TodoTaskItem::getTitle).setter(TodoTaskItem::setTitle))
